@@ -1,0 +1,1 @@
+require("./package.json"); const npm = require("C:\\Program Files\\nodejs\\node_modules\\npm"); npm.load({prefix: process.cwd()}, (err) => { if (err) { console.error(err); process.exit(1); } npm.commands.install([],console.log); });
