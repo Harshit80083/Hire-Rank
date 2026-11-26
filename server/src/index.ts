@@ -4,6 +4,7 @@ dotenv.config();
 import express from 'express';
 import cors from 'cors';
 import path from 'path';
+import fs from 'fs';
 import http from 'http';
 import { Server } from 'socket.io';
 import { PrismaClient } from '@prisma/client';
@@ -122,9 +123,15 @@ io.on('connection', (socket) => {
 });
 
 // Catch-all route to serve the frontend for any non-API routes
+// (When the frontend is hosted separately, e.g. on Vercel, there is no client/dist here.)
+const clientIndex = path.join(process.cwd(), '../client/dist/index.html');
 app.get('*', (req, res) => {
-  if (!req.path.startsWith('/api') && !req.path.startsWith('/uploads')) {
-    res.sendFile(path.join(process.cwd(), '../client/dist/index.html'));
+  if (!req.path.startsWith('/api') && !req.path.startsWith('/uploads') && fs.existsSync(clientIndex)) {
+    res.sendFile(clientIndex);
+  } else if (req.path === '/') {
+    res.json({ status: 'ok', service: 'HireRank API' });
+  } else {
+    res.status(404).json({ error: 'Not found' });
   }
 });
 if (require.main === module) {
